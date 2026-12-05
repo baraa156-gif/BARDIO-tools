@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111318">
+<title>BARA AUDIO TOOLS</title>
+<style>
+:root{color-scheme:dark;--bg:#101216;--panel:#191d24;--panel2:#222832;--line:#303744;--silver:#d7deea;--muted:#9aa5b5;--accent:#b9c7dc}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#252c37 0,#101216 48%);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#f3f5f8;min-height:100vh;padding:22px 14px 40px}
+.wrap{max-width:720px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 22px}
+.brand{font-weight:850;letter-spacing:1.6px;font-size:22px}.brand span{color:var(--accent)}
+.tag{font-size:10px;letter-spacing:1.5px;color:#c5cedb;border:1px solid #46505e;padding:7px 10px;border-radius:30px}
+.intro{margin-bottom:18px}.intro h1{font-size:26px;margin:0 0 5px}.intro p{color:var(--muted);margin:0;font-size:13px}
+.panel{background:linear-gradient(160deg,#1d222b,#171a20);border:1px solid var(--line);border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 12px 30px #0003}
+.upload{border:1.5px dashed #586477;border-radius:14px;padding:25px 14px;text-align:center;background:#202630;cursor:pointer}
+.upload .symbol{font-size:30px;color:var(--accent)}.upload strong{display:block;margin:5px 0}.small{font-size:12px;color:var(--muted)}
+input[type=file]{display:none}
+.fileinfo{display:none;margin-top:12px;padding:11px;background:#12161c;border-radius:10px;font-size:13px;overflow-wrap:anywhere}
+.control{padding:15px 0;border-bottom:1px solid #303640}.control:last-child{border:0;padding-bottom:0}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:9px}
+.label{font-size:14px;font-weight:700}.value{font-size:14px;font-weight:750;color:var(--silver);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#c3d0e3;height:28px}
+.ends{display:flex;justify-content:space-between;color:#8591a2;font-size:11px;margin-top:-2px}
+.switches{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.choice{border:1px solid #424b59;background:#222832;color:#c5cedb;border-radius:11px;padding:12px;font-weight:700;cursor:pointer}
+.choice.active{background:#d1dbea;color:#111722;border-color:#d1dbea}
+button{font:inherit}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.btn{border:0;border-radius:12px;padding:13px 12px;font-weight:800;cursor:pointer}
+.primary{background:linear-gradient(135deg,#e0e7f1,#aebed3);color:#121720}
+.secondary{background:#303946;color:#f1f4f8;border:1px solid #485364}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.status{font-size:12px;color:var(--muted);min-height:18px;margin-top:12px;text-align:center}
+audio{width:100%;margin-top:12px;height:42px}
+.note{font-size:11px;line-height:1.6;color:#8995a6;margin:14px 3px}
+footer{text-align:center;color:#778292;font-size:11px;margin-top:22px;letter-spacing:1px}
+@media(min-width:600px){body{padding-top:34px}.intro h1{font-size:30px}.panel{padding:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">♪ BARA <span>AUDIO</span></div><div class="tag">AUDIO TOOLS</div></header>
+<section class="intro"><h1>Audio Processing Studio</h1><p>Atur bass, kecepatan, volume, dan channel audio dalam satu tempat.</p></section>
+
+<section class="panel">
+  <label class="upload" for="audioFile">
+    <div class="symbol">⇧</div><strong>Pilih file audio</strong>
+    <span class="small">MP3 · WAV · OGG · M4A (tergantung dukungan browser)</span>
+  </label>
+  <input id="audioFile" type="file" accept="audio/*">
+  <div class="fileinfo" id="fileInfo"></div>
+  <div id="originalWrap" hidden>
+    <div class="small" style="margin-top:14px">AUDIO ASLI</div>
+    <audio id="originalPlayer" controls></audio>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="control">
+    <div class="topline"><span class="label">Bass Boost (dB)</span><span class="value" id="bassValue">+0 dB</span></div>
+    <input id="bass" type="range" min="-12" max="18" step="1" value="0">
+    <div class="ends"><span>-12 dB</span><span>+18 dB</span></div>
+  </div>
+  <div class="control">
+    <div class="topline"><span class="label">Speed</span><span class="value" id="speedValue">1.00×</span></div>
+    <input id="speed" type="range" min="0.5" max="2" step="0.05" value="1">
+    <div class="ends"><span>0.50×</span><span>2.00×</span></div>
+  </div>
+  <div class="control">
+    <div class="topline"><span class="label">Volume</span><span class="value" id="volumeValue">100%</span></div>
+    <input id="volume" type="range" min="0" max="200" step="1" value="100">
+    <div class="ends"><span>0%</span><span>200%</span></div>
+  </div>
+  <div class="control">
+    <div class="topline"><span class="label">Audio Channel</span><span class="value" id="channelValue">Stereo</span></div>
+    <div class="switches">
+      <button class="choice" id="stereoBtn" type="button">Stereo</button>
+      <button class="choice" id="monoBtn" type="button">Mono</button>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn secondary" id="previewBtn" disabled>▶ Preview hasil</button>
+    <button class="btn primary" id="exportBtn" disabled>↓ Auto Compress & Download MP3</button>
+  </div>
+  <div class="status" id="status">Pilih file audio untuk mulai mengedit.</div>
+  <div id="resultWrap" hidden>
+    <div class="small" style="margin-top:12px">HASIL EDIT · MP3 · SAMPLE RATE ASLI (JIKA SESUAI)</div>
+    <audio id="resultPlayer" controls></audio>
+    <div class="small" id="exportInfo" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<p class="note">Auto Compress mengekspor MP3 dengan sample rate hasil sumber dipertahankan jika tidak melebihi 48 kHz. Jika sumber di atas 48 kHz, hasil diturunkan ke 48 kHz agar sesuai ketentuan Roblox. Bitrate dipilih sesuai durasi untuk menargetkan ukuran di bawah 14,5 MB. Roblox mensyaratkan file kurang dari 20 MB, durasi maksimal 7 menit, dan sample rate maksimal 48 kHz. Proses MP3 membutuhkan koneksi internet untuk memuat encoder.</p>
+<footer>BARA AUDIO TOOLS · MADE FOR YOUR AUDIO WORKFLOW</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let audioBuffer = null, sourceUrl = null, resultUrl = null, channelMode = "stereo";
+const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+function setStatus(msg){$("status").textContent=msg}
+function updateLabels(){
+  const b=Number($("bass").value),s=Number($("speed").value),v=Number($("volume").value);
+  $("bassValue").textContent=(b>0?"+":"")+b+" dB";
+  $("speedValue").textContent=s.toFixed(2)+"×";
+  $("volumeValue").textContent=v+"%";
+}
+["bass","speed","volume"].forEach(id=>$(id).addEventListener("input",updateLabels));
+function setChannel(mode){
+  channelMode=mode;
+  $("stereoBtn").classList.toggle("active",mode==="stereo");
+  $("monoBtn").classList.toggle("active",mode==="mono");
+  $("channelValue").textContent=mode==="stereo"?"Stereo":"Mono";
+}
+$("stereoBtn").addEventListener("click",()=>setChannel("stereo"));
+$("monoBtn").addEventListener("click",()=>setChannel("mono"));
+setChannel("stereo");updateLabels();
+
+$("audioFile").addEventListener("change",async e=>{
+  const file=e.target.files[0];if(!file)return;
+  setStatus("Membaca audio...");
+  try{
+    const data=await file.arrayBuffer();
+    audioBuffer=await audioContext.decodeAudioData(data);
+    if(sourceUrl)URL.revokeObjectURL(sourceUrl);
+    sourceUrl=URL.createObjectURL(file);
+    $("originalPlayer").src=sourceUrl;
+    $("originalWrap").hidden=false;
+    $("fileInfo").style.display="block";
+    $("fileInfo").textContent=file.name+" · "+formatTime(audioBuffer.duration)+" · "+audioBuffer.numberOfChannels+" channel";
+    $("previewBtn").disabled=false;$("exportBtn").disabled=false;
+    $("resultWrap").hidden=true;
+    if(resultUrl){URL.revokeObjectURL(resultUrl);resultUrl=null}
+    setStatus("Audio siap diedit. Atur pengaturan lalu tekan Preview atau Export.");
+  }catch(err){audioBuffer=null;$("previewBtn").disabled=true;$("exportBtn").disabled=true;setStatus("File tidak dapat dibaca browser. Coba WAV atau MP3.");}
+});
+function formatTime(sec){const m=Math.floor(sec/60),s=Math.floor(sec%60);return m+":"+String(s).padStart(2,"0")}
+async function renderAudio(){
+  if(!audioBuffer)throw new Error("Pilih audio terlebih dahulu.");
+  const speed=Number($("speed").value);
+  const outChannels=channelMode==="mono"?1:2;
+  const sampleRate=audioBuffer.sampleRate;
+  const outputRate=Math.min(sampleRate,48000);
+  const length=Math.ceil(audioBuffer.duration/speed*outputRate);
+  const offline=new OfflineAudioContext(outChannels,length,outputRate);
+  const src=offline.createBufferSource();src.buffer=audioBuffer;src.playbackRate.value=speed;
+  const bass=offline.createBiquadFilter();bass.type="lowshelf";bass.frequency.value=120;bass.gain.value=Number($("bass").value);
+  const gain=offline.createGain();gain.gain.value=Number($("volume").value)/100;
+  src.connect(bass);bass.connect(gain);gain.connect(offline.destination);src.start(0);
+  return await offline.startRendering();
+}
+$("previewBtn").addEventListener("click",async()=>{
+  $("previewBtn").disabled=true;setStatus("Membuat preview hasil...");
+  try{
+    const rendered=await renderAudio();
+    if(resultUrl)URL.revokeObjectURL(resultUrl);
+    const encoded=encodeMp3(rendered);
+    resultUrl=URL.createObjectURL(encoded.blob);
+    $("exportInfo").textContent=`${(encoded.blob.size/1024/1024).toFixed(2)} MB · ${encoded.bitrate} kbps · ${rendered.sampleRate.toLocaleString("id-ID")} Hz · ${rendered.numberOfChannels===1?"Mono":"Stereo"}`;
+    $("resultPlayer").src=resultUrl;$("resultWrap").hidden=false;
+    await $("resultPlayer").play();
+    setStatus("Preview siap. Kamu bisa mendengarkan hasil edit.");
+  }catch(err){setStatus(err.message||"Gagal membuat preview.");}
+  $("previewBtn").disabled=false;
+});
+$("exportBtn").addEventListener("click",async()=>{
+  $("exportBtn").disabled=true;$("previewBtn").disabled=true;setStatus("Memproses audio untuk export...");
+  try{
+    const rendered=await renderAudio();
+    const encoded=encodeMp3(rendered);
+    const blob=encoded.blob;
+    if(blob.size>=14.5*1024*1024)throw new Error("Ukuran masih di atas target 14,5 MB. Potong durasi audio atau gunakan audio lebih pendek.");
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");a.href=url;a.download="bara-audio-roblox.mp3";document.body.appendChild(a);a.click();a.remove();
+    setStatus(`Selesai. MP3 ${(blob.size/1024/1024).toFixed(2)} MB · ${encoded.bitrate} kbps · ${rendered.sampleRate.toLocaleString("id-ID")} Hz. File mulai diunduh.`);
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }catch(err){setStatus(err.message||"Export gagal. Coba file yang lebih kecil.");}
+  $("exportBtn").disabled=false;$("previewBtn").disabled=false;
+});
+function encodeMp3(buffer){
+  if(!window.lamejs)throw new Error("Encoder MP3 belum termuat. Periksa koneksi internet lalu muat ulang halaman.");
+  const duration=buffer.duration;
+  if(duration>=420)throw new Error("Durasi hasil harus kurang dari 7 menit. Potong audio menjadi kurang dari 7 menit agar sesuai ketentuan Roblox.");
+  const targetBytes=14.5*1024*1024;
+  const maxKbps=Math.floor(targetBytes*8/duration/1000);
+  const choices=[192,160,128,112,96,80,64,56,48,40,32];
+  const bitrate=choices.find(x=>x<=Math.min(192,maxKbps));
+  if(!bitrate)throw new Error("Audio terlalu panjang untuk target 14,5 MB pada bitrate MP3 minimum. Kurangi durasi audio.");
+  const channels=buffer.numberOfChannels===1?1:2;
+  const encoder=new lamejs.Mp3Encoder(channels,buffer.sampleRate,bitrate);
+  const left=buffer.getChannelData(0);
+  const right=channels===2?buffer.getChannelData(1):null;
+  const block=1152,parts=[];
+  const l16=new Int16Array(block),r16=channels===2?new Int16Array(block):null;
+  for(let pos=0;pos<left.length;pos+=block){
+    const n=Math.min(block,left.length-pos);
+    for(let i=0;i<n;i++){
+      const l=Math.max(-1,Math.min(1,left[pos+i]));l16[i]=l<0?l*32768:l*32767;
+      if(channels===2){const r=Math.max(-1,Math.min(1,right[pos+i]));r16[i]=r<0?r*32768:r*32767;}
+    }
+    const chunk=channels===2?encoder.encodeBuffer(l16.subarray(0,n),r16.subarray(0,n)):encoder.encodeBuffer(l16.subarray(0,n));
+    if(chunk.length)parts.push(new Uint8Array(chunk));
+  }
+  const tail=encoder.flush();if(tail.length)parts.push(new Uint8Array(tail));
+  const blob=new Blob(parts,{type:"audio/mpeg"});
+  if(blob.size>=targetBytes)throw new Error("Hasil MP3 belum mencapai target 14,5 MB. Kurangi durasi atau atur ulang speed.");
+  return {blob,bitrate};
+}
+function bufferToWav(buffer){
+  const channels=buffer.numberOfChannels,rate=buffer.sampleRate,frames=buffer.length;
+  const bytes= new ArrayBuffer(44+frames*channels*2),view=new DataView(bytes);
+  function writeString(offset,str){for(let i=0;i<str.length;i++)view.setUint8(offset+i,str.charCodeAt(i))}
+  writeString(0,"RIFF");view.setUint32(4,36+frames*channels*2,true);writeString(8,"WAVE");
+  writeString(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,1,true);
+  view.setUint16(22,channels,true);view.setUint32(24,rate,true);
+  view.setUint32(28,rate*channels*2,true);view.setUint16(32,channels*2,true);view.setUint16(34,16,true);
+  writeString(36,"data");view.setUint32(40,frames*channels*2,true);
+  let offset=44;
+  for(let i=0;i<frames;i++)for(let c=0;c<channels;c++){
+    let sample=Math.max(-1,Math.min(1,buffer.getChannelData(c)[i]));
+    view.setInt16(offset,sample<0?sample*0x8000:sample*0x7fff,true);offset+=2;
+  }
+  return new Blob([bytes],{type:"audio/wav"});
+}
+</script>
+</body>
+</html>
